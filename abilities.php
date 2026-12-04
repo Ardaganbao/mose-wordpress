@@ -401,14 +401,20 @@ function ardareport_ability_content($report, $format)
     return $format === 'html' ? $html : ardareport_ability_html_to_text($html);
 }
 
-// Plain text of the rendered page: one line per paragraph, heading or list item, and tables as
-// tab-separated rows.
+// Plain text of the rendered page: one line per paragraph, heading or list item ("- "), and tables
+// as tab-separated rows.
 function ardareport_ability_html_to_text($html)
 {
     $html = preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', '', $html);
+    // The Markdown tables come with a newline after each tag, which would put every cell on its
+    // own line: drop the spaces around the table tags first.
+    $html = preg_replace('#\s*(</?(?:table|caption|colgroup|col|thead|tbody|tfoot|tr|th|td)\b[^>]*>)\s*#i', '$1', $html);
     $html = preg_replace('#<br\s*/?>#i', "\n", $html);
-    $html = preg_replace('#</t[dh]>#i', "\t", $html);
-    $html = preg_replace('#</(tr|p|div|h[1-6]|li|pre|table|thead|tbody|ul|ol|blockquote|section|figure|header|footer)>#i', "\n", $html);
+    $html = preg_replace('#</t[dh]>(?=<t[dh][\s>])#i', "\t", $html);
+    $html = preg_replace('#<table\b[^>]*>#i', "\n", $html);
+    $html = preg_replace('#<li\b[^>]*>\s*#i', '- ', $html);
+    $html = preg_replace('#</li>\s*#i', "\n", $html);
+    $html = preg_replace('#</(tr|p|div|h[1-6]|pre|table|ul|ol|blockquote|section|figure|header|footer)>#i', "\n", $html);
 
     $text = html_entity_decode(wp_strip_all_tags($html, false), ENT_QUOTES, 'UTF-8');
     $text = preg_replace("/[ \t]+\n/", "\n", $text);
