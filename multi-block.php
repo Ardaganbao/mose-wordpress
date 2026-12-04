@@ -6,7 +6,7 @@
  * Description: integration of compoment in MQ for your WordPress sites for Reporting.
  * Requires at least: 6.1
  * Requires PHP:      7.0
- * Version:           1.1.4
+ * Version:           1.2.0-rc.1
  * Author:            Damien Grassone
  * Author URI:  https://ardagan.fr
  * License:     GPL 3.0
@@ -537,3 +537,7 @@ function front_print_footer_scripts()
 }
 
 add_action('init', 'create_block_multi_block_block_init');
+
+// The list-reports and get-report abilities, for Claude through the WordPress MCP Adapter
+// (WordPress 6.9 or later).
+require __DIR__ . '/abilities.php';

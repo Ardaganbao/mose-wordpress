@@ -23,6 +23,11 @@ jobs:
             exit 1
           fi
 
+      # A syntax error in a PHP file would stop the sites at the update: check them before the zip.
+      - name: Check the PHP syntax
+        run: |
+          for f in *.php build/*/render.php; do php -l "$f" || exit 1; done
+
       # The zip holds a multi-block folder, the plugin's folder on the sites, so they update in place.
       - name: Build multi-block.zip
         run: |

@@ -98,6 +98,19 @@ Garanties matériel expirées | Vérifier et régulariser |  | 27/06/2026 | Red 
 
 The PDF converter (`htmltoPDF.ps1` in report-to-PDF) builds the same table server-side, so the two builders must be kept in step: if you change the columns, colours or Synthèse in one, change the other to match. See the [MOSE wiki — Action tracker](https://github.com/Ardaganbao/Mose/wiki/Action-tracker) for how it is written in a report.
 
+## Abilities (Claude through MCP)
+
+`abilities.php` registers two read-only abilities of the WordPress Abilities API, so that Claude (or another MCP client) connected through the [WordPress MCP Adapter](https://github.com/WordPress/mcp-adapter) can find and read the reports:
+
+| Ability | Input | Returns |
+|---|---|---|
+| `ardareport/list-reports` | `client` (category, customer or word in the title, e.g. `Eurover`), `search` (words in the title), `after` / `before` (YYYY-MM-DD), `per_page` (1–100, default 20), `page` | The reports, newest first: id, slug, title, date, last change, status, categories, customer, link |
+| `ardareport/get-report` | `id` or `slug` (or the report link), `format`: `markdown` (default, the content as written), `text` (the page as shown, blocks filled in, tables as tab-separated rows) or `html` | The same fields, plus the report information (title, context), the author and the content |
+
+- They only read: no ability changes a report. They run only for a user who may read private posts (Administrator, Editor), like the private reports in the admin.
+- They need WordPress 6.9 or later and the WordPress MCP Adapter plugin, which offers them to its clients (`meta.mcp.public`). On an older site the file does nothing.
+- To connect Claude: the MCP Adapter's endpoint is `https://<site>/wp-json/mcp/mcp-adapter-default-server`, or `https://<site>/?rest_route=/mcp/mcp-adapter-default-server` on a site with plain permalinks, and Claude signs in with an [application password](https://make.wordpress.org/core/2020/11/05/application-passwords-integration-guide/) (**Users → Profile → Application Passwords**).
+
 ## Known issues
 
 - **The print link exposes the login session.** For a logged-in user, `front_print_footer_scripts()` writes a `spietopdf:` link at the bottom of every page with the value of the `wordpress_logged_in_*` cookie, for the PDF printer. Anyone who gets the page's HTML (cache, saved page, browser extension, script on the page) can use it to log in as that user. Kept on purpose until the PDF printer has another way to authenticate.
